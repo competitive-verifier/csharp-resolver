@@ -69,14 +69,23 @@ namespace CompetitiveVerifier.Core
         public Assembly? EntryAssembly { get; } = entryAssembly;
         public string? NativeCommand { get; } = nativeCommand;
 
-        public bool IsNative => NativeCommand == Command;
+        public bool IsNative => NativeCommand != null && AssemblyLocation == null;
 
         [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "This determine whether it is single-file publishing .")]
-        public string Command => (EntryAssembly, NativeCommand) switch
+        public string Command => (AssemblyLocation, NativeCommand) switch
         {
-            ({ Location: { Length: > 0 } loc }, _) => $"dotnet {loc}",
-            (_, { } native) => native,
+            ({ } loc, _) => $"dotnet {Quote(loc)}",
+            (_, { } native) => Quote(native),
             _ => throw new InvalidOperationException("Cannot determine the location of the executing assembly."),
         };
+
+        [UnconditionalSuppressMessage("SingleFile", "IL3000", Justification = "This determine whether it is single-file publishing .")]
+        private string? AssemblyLocation => EntryAssembly is { Location: { Length: > 0 } loc } ? loc : null;
+
+        // competitive-verifier splits the command with Python's shlex.split.
+        private static string Quote(string path)
+            => path.IndexOfAny(new[] { ' ', '\t', '"', '\'', '\\' }) < 0
+            ? path
+            : $"\"{path.Replace("\\", "\\\\").Replace("\"", "\\\"")}\"";
     }
 }
