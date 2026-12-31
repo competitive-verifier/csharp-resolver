@@ -1,4 +1,5 @@
-using CompetitiveVerifierCsResolver;
+﻿using CompetitiveVerifierCsResolver;
+using CompetitiveVerifierCsResolver.Models;
 using Microsoft.Build.Locator;
 using System.Collections.Immutable;
 using System.CommandLine;
@@ -54,19 +55,18 @@ static async Task<int> RunAsync(string[] args)
     };
     var propertiesOption = new Option<ImmutableDictionary<string, string>?>("--properties")
     {
-        CustomParser = (res) => res.Tokens
-        .SelectMany(t => t.Value.Split(';'))
-        .Select(s =>
+        CustomParser = res =>
         {
-            var ss = s.AsSpan().Trim();
-            var ix = ss.IndexOf('=');
-
-            var key = ss[..ix].ToString();
-            var val = ss[(ix + 1)..].ToString();
-
-            return (key, val);
-        })
-        .ToImmutableDictionary(t => t.Item1, t => t.Item2),
+            try
+            {
+                return MsBuildProperties.Parse(res.Tokens.Select(t => t.Value));
+            }
+            catch (FormatException e)
+            {
+                res.AddError(e.Message);
+                return null;
+            }
+        },
         Description = "MSBuild properties separated by semicolon. e.g. WarningLevel=2;Configuration=Release",
         AllowMultipleArgumentsPerToken = true,
     };
