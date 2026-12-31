@@ -66,7 +66,16 @@ public partial class CsResolver(TextWriter stdout, TextWriter stderr)
             }
         }
 
-        var workspace = MSBuildWorkspace.Create(properties);
+        using var workspace = MSBuildWorkspace.Create(properties);
+        // Load failures don't throw, so report them; otherwise the output is silently incomplete.
+        using var failureRegistration = workspace.RegisterWorkspaceFailedHandler(e =>
+        {
+            var message = e.Diagnostic.Message.ReplaceLineEndings(" ");
+            if (e.Diagnostic.Kind == WorkspaceDiagnosticKind.Failure)
+                WriteWarning(message);
+            else
+                WriteMessage(message);
+        });
         var solution = await workspace.OpenSolutionAsync(solutionPath, progress: new Progress(stderr), cancellationToken: cancellationToken);
 
         var includeGlob = new GlobCollection(include.Select(s => Glob.Parse(s.Trim())));
