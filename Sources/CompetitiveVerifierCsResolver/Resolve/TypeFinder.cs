@@ -49,15 +49,57 @@ internal class TypeFinder : CSharpSyntaxWalker
         {
             FindDeclaredType(typeDeclaration);
         }
-        else if (model.GetSymbolInfo(node, cancellationToken).Symbol is { } symbol and not INamespaceSymbol)
+        else
         {
-            usedFilesBuilder.UnionWith(symbol.Locations
-                    .Where(l => l.Kind == LocationKind.SourceFile)
-                    .Select(l => l.SourceTree?.FilePath)
-                    .OfType<string>());
+            AddUsedFiles(model.GetSymbolInfo(node, cancellationToken).Symbol);
         }
 
+        AddImplicitlyCalled(node);
+
         base.Visit(node);
+    }
+
+    private void AddUsedFiles(ISymbol? symbol)
+    {
+        if (symbol is null or INamespaceSymbol)
+            return;
+
+        usedFilesBuilder.UnionWith(symbol.Locations
+                .Where(l => l.Kind == LocationKind.SourceFile)
+                .Select(l => l.SourceTree?.FilePath)
+                .OfType<string>());
+    }
+
+    /// <summary>
+    /// Methods that are called without their names, such as extension GetEnumerator.
+    /// </summary>
+    private void AddImplicitlyCalled(SyntaxNode node)
+    {
+        switch (node)
+        {
+            case CommonForEachStatementSyntax forEach:
+                AddUsedFiles(model.GetForEachStatementInfo(forEach).GetEnumeratorMethod);
+                if (forEach is ForEachVariableStatementSyntax forEachVariable)
+                    AddDeconstruction(model.GetDeconstructionInfo(forEachVariable));
+                break;
+            case AssignmentExpressionSyntax assignment:
+                AddDeconstruction(model.GetDeconstructionInfo(assignment));
+                break;
+            case AwaitExpressionSyntax awaitExpression:
+                AddUsedFiles(model.GetAwaitExpressionInfo(awaitExpression).GetAwaiterMethod);
+                break;
+            case InitializerExpressionSyntax initializer when initializer.IsKind(SyntaxKind.CollectionInitializerExpression):
+                foreach (var element in initializer.Expressions)
+                    AddUsedFiles(model.GetCollectionInitializerSymbolInfo(element, cancellationToken).Symbol);
+                break;
+        }
+    }
+
+    private void AddDeconstruction(DeconstructionInfo info)
+    {
+        AddUsedFiles(info.Method);
+        foreach (var nested in info.Nested)
+            AddDeconstruction(nested);
     }
 }
 
