@@ -28,16 +28,37 @@ internal partial class UrlFinder : CSharpSyntaxWalker
     }
 
 
-    [GeneratedRegex(@"['""`]?https?://\S*")]
+    [GeneratedRegex(@"https?://[^\s""<>`]*")]
     private static partial Regex EmbeddedUrlsRegex();
     static IEnumerable<string> EnumerateEmbeddedUrls(string content)
     {
-        var trimChars = new char[] { '\'', '"', '`' };
         var regex = EmbeddedUrlsRegex();
         foreach (var m in regex.Matches(content).AsEnumerable())
         {
-            var url = m.ValueSpan.Trim(trimChars);
-            yield return new string(url);
+            yield return TrimTrailingPunctuation(m.Value);
         }
+    }
+
+    /// <summary>
+    /// Removes punctuation that belongs to the surrounding text. Balanced brackets are part of the URL.
+    /// </summary>
+    static string TrimTrailingPunctuation(string url)
+    {
+        int length = url.Length;
+        while (length > 0)
+        {
+            var rest = url.AsSpan(0, length);
+            var trim = rest[^1] switch
+            {
+                '.' or ',' or ';' or ':' or '!' or '?' or '\'' => true,
+                ')' => rest.Count('(') < rest.Count(')'),
+                ']' => rest.Count('[') < rest.Count(']'),
+                '}' => rest.Count('{') < rest.Count('}'),
+                _ => false,
+            };
+            if (!trim) break;
+            length--;
+        }
+        return url[..length];
     }
 }
