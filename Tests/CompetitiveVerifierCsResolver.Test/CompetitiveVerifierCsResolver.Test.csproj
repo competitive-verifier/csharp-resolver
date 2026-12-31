@@ -20,6 +20,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Linked so that the test does not have to reference the whole logger package. -->
+    <Compile Include="../../Sources/CompetitiveVerifierResolverTestLogger/ClassNameParser.cs" Link="Logger/ClassNameParser.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Sources\CompetitiveVerifierCsResolver\CompetitiveVerifierCsResolver.csproj" />
   </ItemGroup>
 

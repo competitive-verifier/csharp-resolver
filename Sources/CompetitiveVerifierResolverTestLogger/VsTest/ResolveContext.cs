@@ -34,7 +34,7 @@ internal class ResolveContext(string? OutDirectory)
         lock (_lock)
         {
             var r = e.Result;
-            var className = GetClassNameFromFullyQualifiedName(r.TestCase.FullyQualifiedName);
+            var className = ClassNameParser.FromFullyQualifiedName(r.TestCase.FullyQualifiedName);
 
             switch (r.Outcome)
             {
@@ -67,16 +67,6 @@ internal class ResolveContext(string? OutDirectory)
                 WriteError(ex.ToString());
             }
         }
-    }
-
-    static string GetClassNameFromFullyQualifiedName(string fullyQualifiedName)
-    {
-        var classAndMethodLength = Math.Min((uint)fullyQualifiedName.IndexOf('('), (uint)fullyQualifiedName.Length);
-        var classNameLength = Math.Min((uint)fullyQualifiedName.LastIndexOf('.', (int)classAndMethodLength - 1), classAndMethodLength);
-
-#pragma warning disable IDE0057
-        return fullyQualifiedName.Substring(0, (int)classNameLength);
-#pragma warning restore IDE0057
     }
 }
 
