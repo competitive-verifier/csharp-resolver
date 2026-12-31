@@ -9,6 +9,17 @@ internal class Aplusb : ProblemSolver
 }
 namespace Example
 {
+    internal class Outer
+    {
+        internal class Nested : ProblemSolver
+        {
+            public override string Url => "https://example.com/nested";
+            public override void Solve()
+            {
+                Console.WriteLine("nested");
+            }
+        }
+    }
     internal class Pi : ProblemSolver
     {
         public override string Url => "https://example.com/pi";
