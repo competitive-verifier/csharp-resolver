@@ -148,7 +148,7 @@ jobs:
       - name: Set up competitive-verifier
         uses: competitive-verifier/actions/setup@v2
         with:
-          python-version: "3.9"
+          python-version: "3.12"
           cache-pip: true
 
       # Initialize your own environment for verification.
@@ -210,7 +210,7 @@ jobs:
       - name: Set up competitive-verifier
         uses: competitive-verifier/actions/setup@v2
         with:
-          python-version: "3.9"
+          python-version: "3.12"
           cache-pip: true
 
       - name: Docs

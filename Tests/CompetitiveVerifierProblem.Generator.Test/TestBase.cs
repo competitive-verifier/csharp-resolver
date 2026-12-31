@@ -29,7 +29,7 @@ public abstract class TestBase
         public GeneratorTest()
         {
             TestState.AdditionalReferences.Add(typeof(CompetitiveVerifier.Core.ProblemSolverBase).Assembly);
-            ReferenceAssemblies = ReferenceAssemblies.Net.Net80.AddPackages([new PackageIdentity("System.Text.Json", "10.0.7")]);
+            ReferenceAssemblies = ReferenceAssemblies.Net.Net80.AddPackages([new PackageIdentity("System.Text.Json", "10.0.16")]);
         }
     }
 }
