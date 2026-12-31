@@ -12,7 +12,7 @@ public partial class GeneratedTest
         var writtern = TestContext.Current!.GetStandardOutput();
         var obj = JsonSerializer.Deserialize(writtern, ProblemJsonDictContext.Default.DictionaryStringProblemJsonArray)!;
 
-        await Assert.That(obj).Count().IsEqualTo(2);
+        await Assert.That(obj).Count().IsEqualTo(3);
 
         var aplusb = await Assert.That(obj["Aplusb"]).HasSingleItem();
         var pi = await Assert.That(obj["Example.Pi"]).HasSingleItem();
@@ -43,6 +43,14 @@ public partial class GeneratedTest
 
         await Assert.That(aplusb.Tle).IsNull();
         await Assert.That(pi.Tle).IsEqualTo(12.3);
+    }
+
+    [Test]
+    public async Task RunNestedByEnumeratedName()
+    {
+        // Enumerate() writes Type.FullName, which joins nested types with '+'.
+        Program.Main([typeof(global::Example.Outer.Nested).FullName!]);
+        await Assert.That(TestContext.Current!.GetStandardOutput().Trim()).IsEqualTo("nested");
     }
 
     [JsonSerializable(typeof(Dictionary<string, ProblemJson[]>))]

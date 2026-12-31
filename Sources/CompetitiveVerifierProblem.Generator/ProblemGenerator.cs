@@ -99,7 +99,18 @@ public partial class ProblemGenerator : IIncrementalGenerator
                        );
             }
 
-            return ((fullName, new HashSet<string> { fullName, s.Name }), Array.Empty<Diagnostic>());
+            // Type.FullName, which Enumerate() writes into the command, joins nested types with '+'.
+            var reflectionName = s.Name;
+            var outermost = s;
+            while (outermost.ContainingType is { } containing)
+            {
+                reflectionName = containing.Name + "+" + reflectionName;
+                outermost = containing;
+            }
+            if (outermost.ContainingNamespace is { IsGlobalNamespace: false } ns)
+                reflectionName = ns.ToDisplayString() + "." + reflectionName;
+
+            return ((fullName, new HashSet<string> { fullName, reflectionName, s.Name }), Array.Empty<Diagnostic>());
         }
 
         var fullNames = new HashSet<string>();

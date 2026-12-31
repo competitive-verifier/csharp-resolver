@@ -35,10 +35,18 @@ internal class TypeFinder : CSharpSyntaxWalker
         if (typeName is not null)
         {
             definedTypesBuilder.Add(typeName);
+            // Type.FullName and test loggers join nested types with '+'.
+            if (symbol!.ContainingType is not null)
+                definedTypesBuilder.Add(ReflectionStyleName(symbol));
             return true;
         }
         return false;
     }
+
+    private static string ReflectionStyleName(ITypeSymbol symbol)
+        => symbol.ContainingType is { } containing
+        ? $"{ReflectionStyleName(containing)}+{symbol.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat).Split('.').Last()}"
+        : symbol.ToDisplayString();
 
     public override void Visit(SyntaxNode? node)
     {
