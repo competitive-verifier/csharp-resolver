@@ -46,9 +46,9 @@ dotnet add {{YourUnittest.csproj}} package CompetitiveVerifierResolverTestLogger
 dotnet add {{YourProblemApp.csproj}} package CompetitiveVerifierProblem
 
 # Run
-dotnet test {{YourUnittest.csproj}} --logger "CompetitiveVerifier;OutFile=$pwd/VerifierUnitTest"
+dotnet test {{YourUnittest.csproj}} --logger "CompetitiveVerifier;OutDirectory=$PWD/VerifierUnitTest"
 dotnet run --project {{YourProblemApp.csproj}} > problems.json
-CompetitiveVerifierCsResolver YourSolution.sln -u VerifierUnitTest/*.csv -p problems.json
+competitive-verifier-cs-resolver YourSolution.sln -u VerifierUnitTest/*.csv -p problems.json
 ```
 
 ## Projects
@@ -96,7 +96,7 @@ Implicit usings.
 ### CompetitiveVerifierResolverTestLogger
 
 Add unit test project.
-Run with OutFile parameter.
+Run with OutDirectory parameter.
 
 ```sh
 dotnet test --logger "CompetitiveVerifier;OutDirectory=$PWD/VerifierUnitTest"
